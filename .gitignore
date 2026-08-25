@@ -1,6 +1,10 @@
 # ADNI data must never be committed (Data Use Agreement)
 data/*.csv
 
+# Exceptions: author's own DPM outputs, not ADNI source data (see data/README.md)
+!data/dpm_tau_estimates_preAD.csv
+!data/dpm_tau_estimates_MCI2AD.csv
+
 # MATLAB clutter
 *.asv
 *.m~

@@ -33,7 +33,7 @@ Each `.m` file under `1_basal/`, `2_classification/`, `3_survival/`, and `4_dpm/
 
 ## Data availability
 
-This repository does **not** include any ADNI data, in accordance with the ADNI Data Use Agreement. See [`data/README.md`](data/README.md) for the list of consolidated CSV files each script expects, and how to obtain/rebuild them.
+This repository does **not** include any ADNI-restricted data, in accordance with the ADNI Data Use Agreement. It does include two CSV files with the author's own Disease Progression Model (DPM) output, which are not ADNI source data. See [`data/README.md`](data/README.md) for the full list of expected data files, which ones are included, and how to obtain/rebuild the rest.
 
 ## Citation
 
