@@ -17,13 +17,13 @@ This repository reproduces the tables and figures of the article using the ADNI 
 .
 ├── 1_basal/            Table 1-3: baseline characterization and amyloid-status subgroups
 ├── 2_classification/   ROC / classification analysis of the four biomarkers vs. PET
-├── 3_dpm/              Disease Progression Model (Leaspy) anchoring and biomarker kinematics
-├── 4_survival/         Kaplan-Meier / KDE survival analysis and the ABC (Area Between Curves) metric
+├── 3_survival/         Kaplan-Meier / KDE survival analysis and the ABC (Area Between Curves) metric
+├── 4_dpm/              Disease Progression Model (Leaspy) anchoring and biomarker kinematics
 ├── utils/              Shared helper functions used across the four blocks above
 └── data/               Consolidated ADNI-derived CSV inputs (NOT included, see data/README.md)
 ```
 
-Each `.m` file under `1_basal/`, `2_classification/`, `3_dpm/`, and `4_survival/` is a self-contained entry-point script/function (run directly from within its own folder, as it calls `addpath('../utils/')` and reads from `../data/`). Every entry-point file documents its own inputs/outputs and usage examples in its header comment.
+Each `.m` file under `1_basal/`, `2_classification/`, `3_survival/`, and `4_dpm/` is a self-contained entry-point script/function (run directly from within its own folder, as it calls `addpath('../utils/')` and reads from `../data/`). Every entry-point file documents its own inputs/outputs and usage examples in its header comment.
 
 ## Requirements
 
@@ -41,4 +41,4 @@ If you use this code, please cite the associated article (full citation to be ad
 
 ## License
 
-*(To be defined by the author — e.g. MIT for code. Note that ADNI data itself remains subject to the ADNI Data Use Agreement regardless of this repository's code license.)*
+The code in this repository is released under the [MIT License](LICENSE). Note that ADNI data itself remains subject to the ADNI Data Use Agreement regardless of this repository's code license — see [`data/README.md`](data/README.md).
