@@ -20,11 +20,11 @@ function ROC_plasma_CSF_PET_ADNI_supp(group)
 % (ADNI AMYLOID_STATUS field, Centiloid-based).
 %
 % REQUIRES
-%   ../utils  (resolve_column)
+%   ../utils  (load_adni_cohort)
 %
 % DATA
-%   ../data/ADNI_raw_population_biomarkers.csv (ver
-%   build_raw_population_biomarkers_data_table.m)
+%   ../data/ADNI_visits.csv, population view (every ADNIMERGE visit; see
+%   ../data/README.md)
 %
 % USAGE
 %   ROC_plasma_CSF_PET_ADNI_supp(0)   % all participants
@@ -50,13 +50,7 @@ clc;
 set(0, 'DefaultFigureWindowStyle', 'docked');
 
 %% 1. Load data
-T_all = readtable('../data/ADNI_raw_population_biomarkers.csv');
-T_all = coerce_text_columns_to_string(T_all);
-
-ptauCSF_col = resolve_column(T_all, {'PTAU','PTAU_CSF','PTAU_tlb_CSF'}, 'PTAU de CSF');
-if ~strcmp(ptauCSF_col, 'PTAU')
-    T_all.PTAU = T_all.(ptauCSF_col);
-end
+T_all = load_adni_cohort('population');
 
 %% 2. Reference: PET amyloid status
 T = T_all(~isnan(T_all.AMYLOID_STATUS), :);
@@ -72,7 +66,7 @@ end
 % Canonical order: CSF p-tau/Abeta42, plasma p-tau217,
 % plasma p-tau217/Abeta42, plasma p-tau181.
 markers = {
-    'CSF pTau/AB',           T.PTAU ./ T.ABETA42,     [0.47 0.67 0.19];
+    'CSF pTau/AB',           T.PTAU_CSF ./ T.ABETA42, [0.47 0.67 0.19];
     'Plasma pTau217',        T.pT217_F,               [0    0.45 0.74];
     'Plasma pTau217/AB42',   T.pT217_F ./ T.AB42_F,   [0.93 0.69 0.13];
     'Plasma pTau181',        T.PLASMAPTAU181,         [0.49 0.18 0.56]

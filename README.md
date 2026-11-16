@@ -20,10 +20,14 @@ This repository reproduces the tables and figures of the article using the ADNI 
 ├── 3_survival/         Kaplan-Meier / KDE survival analysis and the ABC (Area Between Curves) metric
 ├── 4_dpm/              Disease Progression Model (Leaspy) anchoring and biomarker kinematics
 ├── utils/              Shared helper functions used across the four blocks above
-└── data/               Consolidated ADNI-derived CSV inputs (NOT included, see data/README.md)
+│   └── load_adni_cohort.m   reads data/ADNI_visits.csv and returns the view each block needs
+├── prepare/            Author-side conversion of the original ADNI files to the CSV inputs
+└── data/               CSV inputs: ADNI_visits.csv (NOT included) and the DPM estimates (included)
 ```
 
 Each `.m` file under `1_basal/`, `2_classification/`, `3_survival/`, and `4_dpm/` is a self-contained entry-point script/function (run directly from within its own folder, as it calls `addpath('../utils/')` and reads from `../data/`). Every entry-point file documents its own inputs/outputs and usage examples in its header comment.
+
+All ADNI inputs come from a single visit table, `data/ADNI_visits.csv` (one row per ADNIMERGE visit). `utils/load_adni_cohort.m` returns its *population* view (every visit, used by `2_classification/`) or its *clinical* view (visits of the clinical selection, used by `1_basal/`, `3_survival/` and `4_dpm/`), and derives the biomarker ratios and synthetic baselines.
 
 ## Requirements
 
@@ -33,7 +37,13 @@ Each `.m` file under `1_basal/`, `2_classification/`, `3_survival/`, and `4_dpm/
 
 ## Data availability
 
-This repository does **not** include any ADNI-restricted data, in accordance with the ADNI Data Use Agreement. It does include two CSV files with the author's own Disease Progression Model (DPM) output, which are not ADNI source data. See [`data/README.md`](data/README.md) for the full list of expected data files, which ones are included, and how to obtain/rebuild the rest.
+This repository does **not** include any ADNI-restricted data, in accordance with the ADNI Data Use Agreement. It does include two CSV files with the author's own Disease Progression Model (DPM) output, which are not ADNI source data.
+
+Researchers with ADNI access can rebuild the missing file:
+
+1. Request access to [ADNI](https://adni.loni.usc.edu/) and download the tables listed in [`data/README.md`](data/README.md).
+2. Build `data/ADNI_visits.csv` with the header described in [`data/README.md`](data/README.md). The scripts of `prepare/` show how the author built it from the original files (`prepare/run_prepare.m`).
+3. Run the entry-point scripts from their own folders.
 
 ## Citation
 

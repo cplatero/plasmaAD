@@ -18,11 +18,11 @@ function table2_Plasma_Analysis_supp(group)
 % (ADNI AMYLOID_STATUS field, Centiloid-based).
 %
 % REQUIRES
-%   ../utils  (resolve_column)
+%   ../utils  (load_adni_cohort, compute_synthetic_baseline)
 %
 % DATA
-%   ../data/ADNI_raw_population_biomarkers.csv (ver
-%   build_raw_population_biomarkers_data_table.m)
+%   ../data/ADNI_visits.csv, population view (every ADNIMERGE visit; see
+%   ../data/README.md)
 %
 % USAGE
 %   table2_Plasma_Analysis_supp(0)   % all participants
@@ -47,15 +47,8 @@ addpath('../utils');
 clc;
 
 %% 1. Load data
-T_all = readtable('../data/ADNI_raw_population_biomarkers.csv');
-T_all = coerce_text_columns_to_string(T_all);
-
-ptauCSF_col = resolve_column(T_all, {'PTAU_CSF','PTAU_tlb_CSF','PTAU'}, 'PTAU de CSF');
-if ~strcmp(ptauCSF_col, 'PTAU_CSF')
-    T_all.PTAU_CSF = T_all.(ptauCSF_col);
-end
-
-T_all.ptau217_AB42 = T_all.pT217_F ./ T_all.AB42_F;
+T_all = load_adni_cohort('population');
+T_all.ptau217_AB42 = T_all.pT217_AB42;
 
 switch group
     case 1

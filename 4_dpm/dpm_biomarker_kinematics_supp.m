@@ -747,10 +747,10 @@ function s = latex_label(lbl)
 end
 
 function age_onset = load_tau_estimations(name_DPM)
-    % Lee el CSV producido por export_dpm_tau_estimates.m (columnas RID,
-    % tau_hat_boot1..tau_hat_bootN, tau_hat_mean) y lo reconstruye como
-    % la misma matriz numerica [RID, tau_hat_boot1..N] que antes venia
-    % del .mat original -- se descarta tau_hat_mean.
+    % Reads the CSV written by prepare/export_dpm_tau_csv.m (columns RID,
+    % tau_hat_boot1..tau_hat_bootL, tau_hat_mean) as the numeric matrix
+    % [RID, tau_hat_boot1..L] of the original .mat file; tau_hat_mean is
+    % not used. Subjects without any valid estimate are dropped.
     if name_DPM == "Leaspy_preAD"
         T_onset = readtable('../data/dpm_tau_estimates_preAD.csv');
     elseif name_DPM == "Leaspy_MCI2AD"
@@ -780,44 +780,23 @@ function strGroup = get_group_string(group)
     strGroup = names{min(group, 3)};
 end
 
-% load_adni_base() ya no se usa: prepare_all_biomarkers_data_global() lee
-% el CSV consolidado directamente, sin tocar ADNIMERGE.
-
-function convertTime_bl = compute_baseline_conversion_time(ADNI)
-    convertTime_bl = nan(size(ADNI,1),1);
-    converTime_p   = -ADNI.onset/12;
-    RID = unique(ADNI.RID);
-    for i = 1:length(RID)
-        mask_RID = ADNI.RID == RID(i);
-        vals     = converTime_p(mask_RID);
-        convertTime_bl(mask_RID) = vals(1);
-    end
-end
 
 function T_all = prepare_all_biomarkers_data_global()
 % PREPARE_ALL_BIOMARKERS_DATA_GLOBAL
-%   Lee la tabla de biomarcadores ya unida y con las variables derivadas
-%   (ver build_dpm_kinematics_data_table.m). No hace falta cargar
-%   ADNIMERGE aparte ni restringir por (RID, M): el CSV ya es la cohorte
-%   completa. No se aplica filtro de grupo clinico aqui.
+%   Clinical view of ../data/ADNI_visits.csv (load_adni_cohort): every
+%   visit kept by getDataADNIMERGE_v1_3b, all baseline diagnoses. No
+%   group filter here: the z-score parameters are estimated on this full
+%   cohort before the group selection.
 
-    T_all = readtable('../data/ADNI_dpm_kinematics_biomarkers.csv');
-    T_all = coerce_text_columns_to_string(T_all);
+    T_all = load_adni_cohort('clinical');
     T_all = normalize_biomarker_column_names(T_all);
-    % No group filter — returns the complete merged cohort
 end
 
 function T = normalize_biomarker_column_names(T)
-% Este script espera columnas concretas (ver vars_zscore/markers_order
-% mas abajo: CENTILOIDS, pT217_F, pT217AB42 -SIN guion bajo-, ptauAB,
-% PLASMAPTAU181). Si ./data/ADNI_dpm_kinematics_biomarkers.csv se
-% genero con una version anterior de build_dpm_kinematics_data_table.m
-% (por ejemplo, con la columna llamada pT217_AB42, CON guion bajo, o con
-% el sufijo de outerjoin sin resolver del todo), esta funcion renombra
-% lo que encuentre a los nombres que el resto del script usa, en vez de
-% fallar con "Unrecognized table variable name". Si de verdad falta el
-% dato (no esta con ningun nombre razonable), lanza un error explicito
-% en vez de continuar con una tabla incompleta.
+% The script uses the column names of vars_zscore / markers_order:
+% CENTILOIDS, pT217_F, pT217AB42 (no underscore), ptauAB, PLASMAPTAU181.
+% load_adni_cohort returns the plasma ratio as pT217_AB42; it is renamed
+% here. An explicit error is raised if a column is missing.
     aliases = { ...
         'pT217AB42',       {'pT217AB42','pT217_AB42'}; ...
         'pT217_F',         {'pT217_F'}; ...
@@ -828,7 +807,7 @@ function T = normalize_biomarker_column_names(T)
     for i = 1:size(aliases, 1)
         target = aliases{i, 1};
         if ismember(target, T.Properties.VariableNames)
-            continue;  % ya tiene el nombre esperado
+            continue;  % already has the expected name
         end
         found = false;
         for cand = aliases{i, 2}
@@ -840,10 +819,9 @@ function T = normalize_biomarker_column_names(T)
         end
         if ~found
             error('prepare_all_biomarkers_data_global:missingColumn', ...
-                ['No se encuentra la columna "%s" (ni sus alias conocidos) en\n' ...
-                 './data/ADNI_dpm_kinematics_biomarkers.csv.\nColumnas ' ...
-                 'disponibles: %s\nRegenera el CSV con la version actual ' ...
-                 'de build_dpm_kinematics_data_table.m.'], ...
+                ['Column "%s" (or a known alias) not found in the clinical view of\n' ...
+                 '../data/ADNI_visits.csv.\nAvailable columns: %s\nRebuild the CSV ' ...
+                 'with prepare/run_prepare.m (see data/README.md).'], ...
                 target, strjoin(T.Properties.VariableNames, ', '));
         end
     end

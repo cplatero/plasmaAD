@@ -921,31 +921,18 @@ function strGroup = get_group_string(group)
 end
 
 
-% compute_baseline_conversion_time() ya no se usa aqui: convertTime_bl viene ya
-% calculada en ./data/ADNI_survival_biomarkers.csv (ver
-% build_survival_data_table.m).
-
-
 % =========================================================================
 % HELPER: load and merge all biomarker data
 % =========================================================================
 function T_subset = prepare_all_biomarkers_data(group)
-    % Lee la tabla de biomarcadores ya unida y con las variables
-    % derivadas (ver build_survival_data_table.m). No hace falta cargar
-    % ADNIMERGE aparte -- el CSV ya trae DX_bl, AGE, Convert, ConvertTime,
-    % onset y convertTime_bl, que es todo lo que este script necesita.
-    %
-    % IMPORTANTE: convertTime_bl viene YA CALCULADA en el CSV, sobre la
-    % poblacion clinica completa (ver build_survival_data_table.m). NO
-    % recalcular aqui con compute_baseline_conversion_time(T_all): T_all ya esta
-    % restringido a visitas con algun biomarcador (filtro 'hasAny' del
-    % CSV), y compute_baseline_conversion_time toma el valor de 'onset' de la PRIMERA
-    % fila de cada sujeto -- que en una tabla ya filtrada podria no ser
-    % su verdadera visita basal clinica, dando un convertTime_bl
-    % distinto (y por tanto un filtro > 0 distinto) del original. Esto
-    % ya causo una discrepancia real de tamanio muestral, comprobada.
-    T_all = readtable('../data/ADNI_survival_biomarkers.csv');
-    T_all = coerce_text_columns_to_string(T_all);
+    % Clinical view of ../data/ADNI_visits.csv (load_adni_cohort): the
+    % visits kept by getDataADNIMERGE_v1_3b, with the synthetic baselines
+    % (*_bl) and convertTime_bl computed on ALL the clinical visits of
+    % each subject, before any filter (computing them on a filtered table
+    % changes the first visit of some subjects). Subjects with
+    % convertTime_bl > 0 (follow-up after the first clinical visit) are
+    % kept, as in the original load_adni_base().
+    T_all = load_adni_cohort('clinical');
 
     T_all = T_all(T_all.convertTime_bl > 0, :);
 

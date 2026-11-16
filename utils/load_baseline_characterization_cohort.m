@@ -1,20 +1,19 @@
 function ADNI = load_baseline_characterization_cohort(group, bAlternative, bLong)
-% PREPARE_ADNI_AMYLOID_FROM_CSV
-%   Sustituye a aux_plasma/prepare_ADNI_Amyloid.m para
-%   table1_amyloid_status_characterization.m,
-%   table2_longitudinal_amyloid_stability.m y
-%   table3_biomarker_availability_subgroups.m. Lee
-%   ./data/ADNI_baseline_characterization.csv (ver
-%   build_baseline_characterization_data_table.m) en vez de releer y
-%   unir los ficheros ADNI crudos, y reaplica el filtro de grupo clinico
-%   y el filtro bLong que el prepare_ADNI_Amyloid.m original aplicaba
-%   internamente.
+% LOAD_BASELINE_CHARACTERIZATION_COHORT
+%   Cohort of table1_amyloid_status_characterization.m,
+%   table2_longitudinal_amyloid_stability.m and
+%   table3_biomarker_availability_subgroups.m. Reads the clinical view of
+%   ../data/ADNI_visits.csv (load_adni_cohort) and applies the two
+%   filters of the original prepare_ADNI_Amyloid.m: bLong (subjects with
+%   convertTime_bl > 0, i.e. with follow-up after their first clinical
+%   visit) and the clinical group of the baseline diagnosis.
 %
-%   bAlternative debe ser 1 (rama Roche CSF): es la unica rama que el
-%   CSV consolidado contiene. Si necesitas bAlternative = 0 (PTAU_bl/
-%   ABETA_bl heredados de ADNIMERGE), hay que ampliar
-%   build_baseline_characterization_data_table.m para incluir esa rama
-%   tambien -- no esta disponible aqui.
+%   group        : 1 (CU: DX_bl CN or SMC), 2 (MCI: DX_bl EMCI or LMCI),
+%                  otherwise CU and MCI
+%   bAlternative : must be 1 (CSF from the Roche Elecsys UPenn table,
+%                  columns PTAU_CSF and ABETA42). The ADNIMERGE CSF branch
+%                  (bAlternative = 0, PTAU_bl/ABETA_bl) is not in the CSV.
+%   bLong        : 1 keeps only subjects with convertTime_bl > 0
 %
 % -------------------------------------------------------------------------
 % Author: Carlos Platero (with the assistance of Claude, Anthropic)
@@ -32,17 +31,13 @@ function ADNI = load_baseline_characterization_cohort(group, bAlternative, bLong
 
     if bAlternative ~= 1
         error('load_baseline_characterization_cohort:unsupportedBranch', ...
-            ['bAlternative = %d no esta soportado: el CSV consolidado ' ...
-             'solo contiene la rama Roche CSF (bAlternative = 1). Ver ' ...
-             'la nota en build_baseline_characterization_data_table.m.'], ...
-            bAlternative);
+            ['bAlternative = %d is not supported: ADNI_visits.csv only holds ' ...
+             'the Roche Elecsys CSF branch (bAlternative = 1).'], bAlternative);
     end
 
-    ADNI = readtable('../data/ADNI_baseline_characterization.csv');
-    ADNI = coerce_text_columns_to_string(ADNI);
+    ADNI = load_adni_cohort('clinical');
 
     if bLong
-        ADNI.convertTime_bl = compute_baseline_conversion_time(ADNI);
         ADNI = ADNI(ADNI.convertTime_bl > 0, :);
     end
 
